@@ -1,0 +1,323 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGA-ME 360 | Centro de Comando Vivo</title>
+  <link rel="icon" type="image/png" href="icone-sigame.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .top-bar { position: sticky; top: 0; z-index: 30; background: rgba(5, 9, 20, 0.88); backdrop-filter: blur(18px); border-bottom: 1px solid var(--border-subtle); padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .nav-pills { display: flex; gap: 6px; background: rgba(15, 23, 42, 0.85); padding: 5px; border-radius: 12px; border: 1px solid var(--border-subtle); }
+    .pill-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .pill-btn:hover { color: #FFFFFF; }
+    .pill-btn.active { background: var(--cyan); color: #050914; box-shadow: 0 0 16px rgba(0, 168, 232, 0.45); }
+    .ticker-strip { max-width: 1360px; margin: 20px auto 0; padding: 0 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 960px) { .ticker-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-live { padding: 18px 20px; position: relative; overflow: hidden; cursor: pointer; }
+    .kpi-live::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
+    .kpi-live.green::after { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+    .kpi-live.amber::after { background: linear-gradient(90deg, transparent, var(--amber), transparent); }
+    .command-grid { max-width: 1360px; margin: 20px auto; padding: 0 24px 36px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; }
+    @media (max-width: 1024px) { .command-grid { grid-template-columns: 1fr; } }
+    .decision-card { background: rgba(11, 19, 43, 0.78); border: 1px solid rgba(0, 168, 232, 0.28); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .decision-card.done { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
+    .progress-track { width: 100%; height: 8px; background: rgba(148, 163, 184, 0.15); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-bar { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+    .table-dark { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    .table-dark th { padding: 12px 10px; color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); font-size: 11px; text-transform: uppercase; }
+    .table-dark td { padding: 14px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <div style="width:175px; height:44px; overflow:hidden; display:flex; align-items:center; justify-content:flex-start;">
+        <img src="logo-sigame.png" alt="SIGA-ME 360" style="width:230px; height:auto; max-width:none; margin-left:-70px;" />
+      </div>
+      <div style="height:22px; width:1px; background:rgba(148,163,184,0.2);"></div>
+      <div>
+        <div id="header-empresa" style="font-size:13px; font-weight:700; color:#FFFFFF;">REcar Auto Center</div>
+        <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:#10B981;"><span class="live-dot"></span> Monitoramento Financeiro Ativo</div>
+      </div>
+    </div>
+    <nav class="nav-pills">
+      <button type="button" class="pill-btn active" onclick="mudarVisao('comando', this)">Centro de Comando</button>
+      <button type="button" class="pill-btn" onclick="mudarVisao('radar', this)">Radar de Oportunidades</button>
+      <button type="button" class="pill-btn" onclick="mudarVisao('equipe', this)">Performance & Equipe</button>
+      <button type="button" class="pill-btn" onclick="mudarVisao('calibragem', this)">Calibragem</button>
+    </nav>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:12px; border-color:rgba(0,168,232,0.4); color:#00A8E8;" onclick="simularFluxoAoVivo()">+ Simular Entrada ao Vivo</button>
+      <a href="index.html" class="btn-ghost" style="padding:8px 14px; font-size:12px; text-decoration:none;">Sair</a>
+    </div>
+  </header>
+
+  <section class="ticker-strip">
+    <div class="glass-panel kpi-live" onclick="mudarVisao('comando', document.querySelectorAll('.pill-btn')[0])">
+      <div style="font-size:11px; font-weight:700; color:#94A3B8; text-transform:uppercase;">Faturamento Ativo (MÃªs)</div>
+      <div id="kpi-fat" class="tabular" style="font-size:26px; font-weight:800; color:#FFFFFF; margin-top:6px;">R$ 92.000</div>
+      <div style="font-size:12px; font-weight:600; color:#10B981; margin-top:4px;">â–² +12,4% sobre ciclo anterior</div>
+    </div>
+    <div class="glass-panel kpi-live amber" onclick="mudarVisao('radar', document.querySelectorAll('.pill-btn')[1])">
+      <div style="font-size:11px; font-weight:700; color:#F59E0B; text-transform:uppercase;">Receita Retida na OperaÃ§Ã£o</div>
+      <div id="kpi-parado" class="tabular" style="font-size:26px; font-weight:800; color:#F59E0B; margin-top:6px;">R$ 18.400</div>
+      <div style="font-size:12px; color:#94A3B8; margin-top:4px;">14 oportunidades prontas para aÃ§Ã£o â†’</div>
+    </div>
+    <div class="glass-panel kpi-live green">
+      <div style="font-size:11px; font-weight:700; color:#10B981; text-transform:uppercase;">Lucro Recuperado (O SIGA)</div>
+      <div id="kpi-lucro" class="tabular" style="font-size:26px; font-weight:800; color:#10B981; margin-top:6px;">R$ 0</div>
+      <div style="font-size:12px; color:#94A3B8; margin-top:4px;">Margem lÃ­quida incremental</div>
+    </div>
+    <div class="glass-panel kpi-live" onclick="mudarVisao('equipe', document.querySelectorAll('.pill-btn')[2])">
+      <div style="font-size:11px; font-weight:700; color:#00A8E8; text-transform:uppercase;">Ãndice de Engajamento</div>
+      <div id="kpi-eng" class="tabular" style="font-size:26px; font-weight:800; color:#00A8E8; margin-top:6px;">78%</div>
+      <div style="font-size:12px; color:#94A3B8; margin-top:4px;">3 frentes operacionais ativas â†’</div>
+    </div>
+  </section>
+
+  <main id="visao-comando" class="command-grid">
+    <div class="glass-panel" style="padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
+        <div>
+          <h2 style="font-size:18px; font-weight:700; color:#FFFFFF;">Curva de Receita & ProjeÃ§Ã£o em Tempo Real</h2>
+          <p style="font-size:12px; color:#94A3B8; margin-top:2px;">Eixo X: Horizonte Operacional â€¢ Eixo Y: Volume Financeiro (R$)</p>
+        </div>
+        <div style="display:flex; gap:6px; background:rgba(5,9,20,0.7); padding:4px; border-radius:8px;">
+          <button type="button" class="pill-btn active" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('30d', this)">30 Dias</button>
+          <button type="button" class="pill-btn" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('7d', this)">7 Dias</button>
+          <button type="button" class="pill-btn" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('hoje', this)">Ao Vivo (Hoje)</button>
+        </div>
+      </div>
+      <div style="width:100%; height:265px;"><canvas id="grafico-vivo"></canvas></div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; padding-top:16px; border-top:1px solid var(--border-subtle);">
+        <div><span style="font-size:11px; color:#94A3B8;">Meta Mensal</span><div class="tabular" style="font-size:16px; font-weight:700; color:#FFFFFF;">R$ 115.000</div></div>
+        <div><span style="font-size:11px; color:#94A3B8;">ProjeÃ§Ã£o de Fechamento</span><div id="proj-fechamento" class="tabular" style="font-size:16px; font-weight:700; color:#10B981;">R$ 118.500</div></div>
+        <div><span style="font-size:11px; color:#94A3B8;">Margem MÃ©dia Operacional</span><div class="tabular" style="font-size:16px; font-weight:700; color:#00A8E8;">34,5%</div></div>
+      </div>
+    </div>
+
+    <div class="glass-panel" style="padding:24px; display:flex; flex-direction:column;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:42px; height:42px; border-radius:50%; overflow:hidden; border:1.5px solid #00A8E8; background:#0B132B;">
+            <img src="avatar-siga.png" alt="O SIGA" style="width:100%; height:100%; object-fit:cover; transform:scale(1.65);" />
+          </div>
+          <div>
+            <div style="font-size:15px; font-weight:700; color:#FFFFFF;">Mesa de DecisÃ£o â€¢ O SIGA</div>
+            <div style="font-size:11.5px; color:#00A8E8;">AÃ§Ãµes prontas aguardando sua autorizaÃ§Ã£o</div>
+          </div>
+        </div>
+        <span style="font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(0,168,232,0.15); color:#00A8E8;">GovernanÃ§a Ativa</span>
+      </div>
+      <div id="lista-decisoes" style="flex:1; overflow-y:auto;"></div>
+    </div>
+  </main>
+
+    <section id="visao-radar" style="display:none; max-width:1360px; margin:20px auto; padding:0 24px 36px;">
+    <div class="glass-panel" style="padding:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <div><h2 style="font-size:20px; font-weight:700; color:#FFFFFF;">Radar de Oportunidades em Aberto</h2><p style="font-size:13px; color:#94A3B8; margin-top:4px;">Propostas comerciais e retornos preventivos elegÃ­veis para conversÃ£o imediata.</p></div>
+        <button type="button" class="btn-cyber" onclick="mudarVisao('comando', document.querySelectorAll('.pill-btn')[0])">Voltar ao Centro de Comando</button>
+      </div>
+      <table class="table-dark">
+        <thead><tr><th>Cliente / Conta</th><th>Escopo / Atendimento</th><th>Valor Estimado</th><th>Tempo Retido</th><th>AÃ§Ã£o Direta</th></tr></thead>
+        <tbody id="tabela-radar"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="visao-equipe" style="display:none; max-width:1360px; margin:20px auto; padding:0 24px 36px;">
+    <div class="glass-panel" style="padding:24px;">
+      <h2 style="font-size:20px; font-weight:700; color:#FFFFFF; margin-bottom:6px;">Placar Vivo de Performance & Ganho MÃºtuo</h2>
+      <p style="font-size:13px; color:#94A3B8; margin-bottom:22px;">Acompanhamento em tempo real das metas de curto prazo e bonificaÃ§Ã£o transparente.</p>
+      <div id="grid-equipe" style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;"></div>
+    </div>
+  </section>
+
+  <section id="visao-calibragem" style="display:none; max-width:1360px; margin:20px auto; padding:0 24px 36px;">
+    <div class="glass-panel" style="padding:24px;">
+      <h2 style="font-size:20px; font-weight:700; color:#FFFFFF; margin-bottom:6px;">Calibragem Inteligente da OperaÃ§Ã£o</h2>
+      <p style="font-size:13px; color:#94A3B8; margin-bottom:20px;">Selecione o perfil operacional abaixo para adaptar instantaneamente os gatilhos do sistema.</p>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+        <div class="motor-item" style="cursor:pointer;" onclick="aplicarSegmento('automotivo')"><div style="color:#00A8E8; font-weight:700; font-size:12px;">PERFIL 01</div><div style="font-size:16px; font-weight:700; color:#FFFFFF; margin-top:4px;">Auto Center & AutopeÃ§as</div><p style="font-size:12.5px; color:#94A3B8; margin-top:6px;">Retorno preventivo semestral, orÃ§amentos de pÃ¡tio e giro de estoque interno.</p></div>
+        <div class="motor-item" style="cursor:pointer;" onclick="aplicarSegmento('seguranca')"><div style="color:#10B981; font-weight:700; font-size:12px;">PERFIL 02</div><div style="font-size:16px; font-weight:700; color:#FFFFFF; margin-top:4px;">ProteÃ§Ã£o Patrimonial</div><p style="font-size:12.5px; color:#94A3B8; margin-top:6px;">Contratos recorrentes, fechamento de projetos e expansÃ£o tÃ©cnica.</p></div>
+        <div class="motor-item" style="cursor:pointer;" onclick="aplicarSegmento('servicos')"><div style="color:#F59E0B; font-weight:700; font-size:12px;">PERFIL 03</div><div style="font-size:16px; font-weight:700; color:#FFFFFF; margin-top:4px;">ServiÃ§os & ClÃ­nicas</div><p style="font-size:12.5px; color:#94A3B8; margin-top:6px;">ReativaÃ§Ã£o de carteira, confirmaÃ§Ã£o de procedimentos e pacotes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const perfis = {
+      automotivo: {
+        empresa: "REcar Auto Center â€¢ OperaÃ§Ã£o Especializada",
+        decisoes: new Array(
+          { id: 1, titulo: "Retorno Preventivo Semestral (9 Clientes)", impacto: 8650, lucro: 2940, desc: "Acionamento personalizado para clientes na janela de revisÃ£o preventiva com leva-e-traz.", aprovada: false },
+          { id: 2, titulo: "RecuperaÃ§Ã£o de OrÃ§amentos Pendentes (5 Propostas)", impacto: 9750, lucro: 3315, desc: "Propostas tÃ©cnicas aguardando resposta hÃ¡ mais de 72 horas com peÃ§as em estoque interno.", aprovada: false }
+        ),
+        radar: new Array(
+          { cliente: "Carlos Eduardo Mendes", escopo: "RevisÃ£o Preventiva 60.000 km", valor: 2850, tempo: "Vencida hÃ¡ 12 dias" },
+          { cliente: "Fernanda Albuquerque", escopo: "Sistema de Freios e SuspensÃ£o", valor: 3400, tempo: "Parada hÃ¡ 4 dias" },
+          { cliente: "Roberto Vasconcelos", escopo: "Troca de Fluido de TransmissÃ£o", valor: 2150, tempo: "Parada hÃ¡ 5 dias" }
+        ),
+        equipe: new Array(
+          { nome: "Atendimento & PÃ¡tio", meta: 85, bonus: 150, cor: "#00A8E8" },
+          { nome: "Equipe TÃ©cnica", meta: 79, bonus: 100, cor: "#10B981" },
+          { nome: "Consultoria AutopeÃ§as", meta: 72, bonus: 100, cor: "#F59E0B" }
+        )
+      },
+      seguranca: {
+        empresa: "FortSecurity â€¢ ProteÃ§Ã£o Patrimonial",
+        decisoes: new Array(
+          { id: 1, titulo: "Fechamento de Projetos de CFTV e Acesso (6 Propostas)", impacto: 11200, lucro: 3920, desc: "Propostas comerciais enviadas esta semana aguardando validaÃ§Ã£o final.", aprovada: false },
+          { id: 2, titulo: "RenovaÃ§Ã£o Preventiva de Contratos", impacto: 7200, lucro: 2520, desc: "Clientes com sistemas instalados hÃ¡ mais de 12 meses elegÃ­veis para revisÃ£o.", aprovada: false }
+        ),
+        radar: new Array(
+          { cliente: "CondomÃ­nio Reserva Imperial", escopo: "Controle de Acesso BiomÃ©trico", valor: 4800, tempo: "Parada hÃ¡ 3 dias" },
+          { cliente: "LogÃ­stica Expressa RJ", escopo: "ExpansÃ£o Monitoramento 24h", valor: 3600, tempo: "Parada hÃ¡ 5 dias" }
+        ),
+        equipe: new Array(
+          { nome: "Consultoria Comercial", meta: 82, bonus: 225, cor: "#00A8E8" },
+          { nome: "TÃ©cnicos de ImplantaÃ§Ã£o", meta: 76, bonus: 150, cor: "#10B981" },
+          { nome: "Central de Monitoramento", meta: 88, bonus: 90, cor: "#F59E0B" }
+        )
+      },
+      servicos: {
+        empresa: "OperaÃ§Ã£o Corporativa â€¢ ServiÃ§os Especializados",
+        decisoes: new Array(
+          { id: 1, titulo: "ReativaÃ§Ã£o de Carteira Ativa (8 Clientes)", impacto: 9600, lucro: 3360, desc: "Clientes com ciclo de retorno vencido prontos para agendamento prioritÃ¡rio.", aprovada: false },
+          { id: 2, titulo: "ConversÃ£o de Planos em Aberto", impacto: 8800, lucro: 3080, desc: "Propostas apresentadas nos Ãºltimos 5 dias sem retorno definitivo.", aprovada: false }
+        ),
+        radar: new Array(
+          { cliente: "Instituto Horizonte", escopo: "Pacote Trimestral Especializado", valor: 3200, tempo: "Parada hÃ¡ 4 dias" },
+          { cliente: "Dr. Henrique Vasconcelos", escopo: "RenovaÃ§Ã£o de Acompanhamento", valor: 2400, tempo: "Vencida hÃ¡ 7 dias" }
+        ),
+        equipe: new Array(
+          { nome: "Relacionamento & Agenda", meta: 86, bonus: 200, cor: "#00A8E8" },
+          { nome: "Especialistas de Atendimento", meta: 80, bonus: 150, cor: "#10B981" },
+          { nome: "ExpansÃ£o Comercial", meta: 74, bonus: 130, cor: "#F59E0B" }
+        )
+      }
+    };
+
+    let segAtual = localStorage.getItem('sigame_segmento') || 'automotivo';
+    if (!perfis[segAtual]) segAtual = 'automotivo';
+    let fatAtual = 92000, retidoAtual = 18400, lucroAtual = 0, horizonteAtual = '30d', pulso = 0;
+
+    const seriesHorizonte = {
+      '30d': { labels: new Array('Sem 1', 'Sem 2', 'Sem 3', 'ProjeÃ§Ã£o'), vals: new Array(28000, 59000, 92000, 118500), meta: 115000 },
+      '7d':  { labels: new Array('Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'SÃ¡b'), vals: new Array(14200, 16800, 15900, 18400, 21200, 24500), meta: 19000 },
+      'hoje':{ labels: new Array('08h', '10h', '12h', '14h', '16h', '18h'), vals: new Array(1800, 4200, 6900, 9400, 12800, 15600), meta: 14000 }
+    };
+
+    const fmtMoeda = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+    function mudarVisao(nome, btn) {
+      new Array('comando', 'radar', 'equipe', 'calibragem').forEach(v => {
+        document.getElementById('visao-' + v).style.display = v === nome ? (v === 'comando' ? 'grid' : 'block') : 'none';
+      });
+      document.querySelectorAll('.nav-pills .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function trocarHorizonte(h, btn) {
+      horizonteAtual = h;
+      btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function aplicarSegmento(seg) {
+      segAtual = seg; localStorage.setItem('sigame_segmento', seg); renderTudo();
+      mudarVisao('comando', document.querySelectorAll('.nav-pills .pill-btn')[0]);
+    }
+
+    function autorizarDecisao(id) {
+      const item = perfis[segAtual].decisoes.find(d => d.id === id);
+      if (!item || item.aprovada) return;
+      item.aprovada = true;
+      fatAtual += item.impacto; retidoAtual = Math.max(0, retidoAtual - item.impacto); lucroAtual += item.lucro;
+      document.getElementById('kpi-fat').innerText = fmtMoeda(fatAtual);
+      document.getElementById('kpi-parado').innerText = fmtMoeda(retidoAtual);
+      document.getElementById('kpi-lucro').innerText = fmtMoeda(lucroAtual);
+      document.getElementById('proj-fechamento').innerText = fmtMoeda(118500 + lucroAtual);
+      renderDecisoes();
+    }
+
+    function simularFluxoAoVivo() {
+      fatAtual += 2450; lucroAtual += 840;
+      document.getElementById('kpi-fat').innerText = fmtMoeda(fatAtual);
+      document.getElementById('kpi-lucro').innerText = fmtMoeda(lucroAtual);
+      document.getElementById('proj-fechamento').innerText = fmtMoeda(118500 + lucroAtual);
+    }
+
+    function renderDecisoes() {
+      document.getElementById('lista-decisoes').innerHTML = perfis[segAtual].decisoes.map(d => `
+        <div class="decision-card ${d.aprovada ? 'done' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div style="font-size:14.5px; font-weight:700; color:#FFFFFF;">${d.titulo}</div>
+            <span style="font-size:11px; font-weight:700; color:${d.aprovada ? '#10B981' : '#F59E0B'};">${d.aprovada ? '● ATIVA' : 'AGUARDANDO OK'}</span>
+          </div>
+          <p class="text-justify" style="font-size:12.5px; color:#94A3B8; margin:8px 0 14px;">${d.desc}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:12px; border-top:1px solid rgba(148,163,184,0.12);">
+            <div style="font-size:12px;"><span style="color:#64748B;">Receita:</span> <strong style="color:#FFF;">${fmtMoeda(d.impacto)}</strong> • <span style="color:#64748B;">Lucro:</span> <strong style="color:#10B981;">+${fmtMoeda(d.lucro)}</strong></div>
+            <button type="button" class="${d.aprovada ? 'btn-emerald' : 'btn-cyber'}" style="padding:8px 14px; font-size:12px;" onclick="autorizarDecisao(${d.id})" ${d.aprovada ? 'disabled' : ''}>${d.aprovada ? '✓ Missão Ativada' : 'Autorizar Ação'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTudo() {
+      const p = perfis[segAtual];
+      document.getElementById('header-empresa').innerText = p.empresa;
+      renderDecisoes();
+      document.getElementById('tabela-radar').innerHTML = p.radar.map(r => `<tr><td style="font-weight:700; color:#FFF;">${r.cliente}</td><td style="color:#CBD5E1;">${r.escopo}</td><td style="font-weight:700; color:#00A8E8;">${fmtMoeda(r.valor)}</td><td><span style="background:rgba(245,158,11,0.15); color:#F59E0B; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700;">${r.tempo}</span></td><td><button type="button" class="btn-cyber" style="padding:6px 12px; font-size:11.5px;" onclick="this.className='btn-emerald'; this.innerText='✓ Acionado'; this.disabled=true;">Acionar Agora</button></td></tr>`).join('');
+      document.getElementById('grid-equipe').innerHTML = p.equipe.map(e => `<div class="motor-item"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; color:#FFF;">${e.nome}</span><span style="font-weight:800; color:${e.cor};">${e.meta}%</span></div><div class="progress-track"><div class="progress-bar" style="width:${e.meta}%; background:${e.cor};"></div></div><div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12px; color:#94A3B8;"><span>Incentivo Acumulado</span><strong style="color:#10B981;">${fmtMoeda(e.bonus)}</strong></div></div>`).join('');
+    }
+
+    const cv = document.getElementById('grafico-vivo');
+    const gx = cv.getContext('2d');
+    function loopGrafico() {
+      const w = cv.parentElement.clientWidth || 620, h = 265;
+      cv.width = w; cv.height = h;
+      gx.clearRect(0, 0, w, h);
+      const d = seriesHorizonte[horizonteAtual];
+      const extra = horizonteAtual === '30d' ? (fatAtual - 92000) : Math.round((fatAtual - 92000) * 0.25);
+      const vals = d.vals.map((v, i) => i >= d.vals.length - 2 ? v + extra : v);
+      const maxV = Math.max(...vals, d.meta) * 1.15;
+      const pL = 55, pR = 25, pT = 25, pB = 32, aW = w - pL - pR, aH = h - pT - pB;
+
+      gx.strokeStyle = 'rgba(148,163,184,0.12)'; gx.fillStyle = '#94A3B8'; gx.font = '11px Inter, sans-serif';
+      for (let i = 0; i <= 4; i++) {
+        const y = pT + (aH / 4) * i;
+        gx.beginPath(); gx.moveTo(pL, y); gx.lineTo(w - pR, y); gx.stroke();
+        gx.fillText('R$' + Math.round((maxV * (1 - i / 4)) / 1000) + 'k', 4, y + 4);
+      }
+
+      const yM = pT + aH * (1 - d.meta / maxV);
+      gx.save(); gx.setLineDash(new Array(6, 6)); gx.strokeStyle = '#10B981'; gx.beginPath(); gx.moveTo(pL, yM); gx.lineTo(w - pR, yM); gx.stroke(); gx.restore();
+      gx.fillStyle = '#10B981'; gx.font = '700 11px Inter, sans-serif'; gx.fillText('Meta: ' + fmtMoeda(d.meta), pL + 8, yM - 6);
+
+      const pts = vals.map((v, i) => ({ x: pL + (aW / (vals.length - 1)) * i, y: pT + aH * (1 - v / maxV) + (i === vals.length - 1 ? Math.sin(pulso) * 3 : 0), v, l: d.labels[i] }));
+      const gr = gx.createLinearGradient(0, pT, 0, h - pB); gr.addColorStop(0, 'rgba(0,168,232,0.38)'); gr.addColorStop(1, 'rgba(0,168,232,0.01)');
+      gx.beginPath(); gx.moveTo(pts[0].x, h - pB); pts.forEach(p => gx.lineTo(p.x, p.y)); gx.lineTo(pts[pts.length - 1].x, h - pB); gx.closePath(); gx.fillStyle = gr; gx.fill();
+
+      gx.beginPath(); gx.moveTo(pts[0].x, pts[0].y); pts.forEach(p => gx.lineTo(p.x, p.y));
+      gx.strokeStyle = '#00A8E8'; gx.lineWidth = 3; gx.stroke();
+
+      pts.forEach((p, i) => {
+        const last = i === pts.length - 1;
+        if (last) { gx.beginPath(); gx.arc(p.x, p.y, 7 + Math.sin(pulso * 2) * 2.5, 0, Math.PI * 2); gx.fillStyle = 'rgba(16,185,129,0.3)'; gx.fill(); }
+        gx.beginPath(); gx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); gx.fillStyle = last ? '#10B981' : '#00A8E8'; gx.fill();
+        gx.fillStyle = last ? '#10B981' : '#FFF'; gx.font = '700 11px Inter, sans-serif'; gx.textAlign = 'center'; gx.fillText('R$' + Math.round(p.v / 1000) + 'k', p.x, p.y - 10);
+        gx.fillStyle = '#94A3B8'; gx.font = '11px Inter, sans-serif'; gx.fillText(p.l, p.x, h - 10);
+      });
+      gx.textAlign = 'left'; pulso += 0.04; requestAnimationFrame(loopGrafico);
+    }
+
+    renderTudo();
+    loopGrafico();
+  </script>
+</body>
+</html>
+
+
