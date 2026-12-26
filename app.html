@@ -33,7 +33,7 @@
   <header class="top-bar">
     <div style="display:flex; align-items:center; gap:12px; min-width:0;">
       <div style="width:145px; height:38px; overflow:hidden; display:flex; align-items:center; justify-content:flex-start; flex-shrink:0;">
-        <img src="logo-sigame.png" alt="SIGA-ME 360" style="width:195px; height:auto; max-width:none; margin-left:-60px; mix-blend-mode:lighten;" />
+        <img src="logo-sigame.png" alt="SIGA-ME 360" style="width:195px; height:auto; max-width:none; margin-left:-60px; filter:contrast(1.4) brightness(0.92); mix-blend-mode:lighten;" />
       </div>
       <div style="height:20px; width:1px; background:rgba(148,163,184,0.2); flex-shrink:0;"></div>
       <div style="min-width:0;">
@@ -413,7 +413,7 @@
       document.getElementById('lista-decisoes').innerHTML = perfis[segAtual].decisoes.map(d => `
         <div class="decision-card ${d.aprovada ? 'done' : ''}">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-            <div style="font-size:14.5px; font-weight:700; color:#FFFFFF;">${d.titulo}</div>
+            <div style="font-size:13.5px; font-weight:700; color:#FFFFFF;">${d.titulo}</div>
             <span style="font-size:11px; font-weight:700; color:${d.aprovada ? '#10B981' : '#F59E0B'};">${d.aprovada ? '\u25cf ATIVA' : 'AGUARDANDO OK'}</span>
           </div>
           <p class="text-justify" style="font-size:12.5px; color:#94A3B8; margin:8px 0 14px;">${d.desc}</p>
@@ -456,11 +456,11 @@
       gx.save(); gx.setLineDash(new Array(6, 6)); gx.strokeStyle = '#10B981'; gx.beginPath(); gx.moveTo(pL, yM); gx.lineTo(w - pR, yM); gx.stroke(); gx.restore();
       gx.fillStyle = '#10B981'; gx.font = '700 11px Inter, sans-serif'; gx.fillText('Meta: ' + fmtMoeda(d.meta), pL + 8, yM - 6);
 
-      const pts = vals.map((v, i) => ({ x: pL + (aW / (vals.length - 1)) * i, y: pT + aH * (1 - v / maxV) + (i === vals.length - 1 ? Math.sin(pulso) * 3 : 0), v, l: d.labels.item(i) }));
+            const pts = vals.map((v, i) => ({ x: pL + (aW / (vals.length - 1)) * i, y: pT + aH * (1 - v / maxV) + (i === vals.length - 1 ? Math.sin(pulso) * 3 : 0), v, l: d.labels[i] }));
       const gr = gx.createLinearGradient(0, pT, 0, h - pB); gr.addColorStop(0, 'rgba(0,168,232,0.38)'); gr.addColorStop(1, 'rgba(0,168,232,0.01)');
-      gx.beginPath(); gx.moveTo(pts.item(0).x, h - pB); pts.forEach(p => gx.lineTo(p.x, p.y)); gx.lineTo(pts.item(pts.length - 1).x, h - pB); gx.closePath(); gx.fillStyle = gr; gx.fill();
+      gx.beginPath(); gx.moveTo(pts[0].x, h - pB); pts.forEach(p => gx.lineTo(p.x, p.y)); gx.lineTo(pts[pts.length - 1].x, h - pB); gx.closePath(); gx.fillStyle = gr; gx.fill();
 
-      gx.beginPath(); gx.moveTo(pts.item(0).x, pts.item(0).y); pts.forEach(p => gx.lineTo(p.x, p.y));
+      gx.beginPath(); gx.moveTo(pts[0].x, pts[0].y); pts.forEach(p => gx.lineTo(p.x, p.y));
       gx.strokeStyle = '#00A8E8'; gx.lineWidth = 3; gx.stroke();
 
       pts.forEach((p, i) => {
