@@ -439,7 +439,7 @@
     }
 
     const cv = document.getElementById('grafico-vivo');
-    const gx = cv.getContext('2d');
+    const gx = cv.getContext('2d'); let mouseX = -1, mouseY = -1; cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); mouseX = e.clientX - r.left; mouseY = e.clientY - r.top; }); cv.addEventListener('mouseleave', () => { mouseX = -1; mouseY = -1; });
     function loopGrafico() {
       const w = cv.parentElement.clientWidth || 620, h = 245;
       cv.width = w; cv.height = h;
@@ -457,7 +457,7 @@
         gx.fillText('R$' + Math.round((maxV * (1 - i / 4)) / 1000) + 'k', 4, y + 4);
       }
 
-      if (horizonteAtual === 'anual') { const gW = aW / vals.length; const bW = Math.min(13, Math.max(6, gW * 0.28)); vals.forEach((v, i) => { const valReal = i === vals.length - 1 ? v + (fatAtual - 92000) : v; const m = d.metas[i]; const cx = pL + gW * i + gW / 2; const hP = aH * (m / maxV); const hR = aH * (valReal / maxV); gx.fillStyle = 'rgba(16, 185, 129, 0.35)'; gx.strokeStyle = '#10B981'; gx.lineWidth = 1.2; gx.fillRect(cx - bW - 2, pT + aH - hP, bW, hP); gx.strokeRect(cx - bW - 2, pT + aH - hP, bW, hP); gx.fillStyle = '#00A8E8'; gx.fillRect(cx + 2, pT + aH - hR, bW, hR); gx.fillStyle = '#94A3B8'; gx.font = '10.5px Inter, sans-serif'; gx.textAlign = 'center'; gx.fillText(d.labels[i], cx, h - 10); }); gx.fillStyle = '#10B981'; gx.font = '700 11px Inter, sans-serif'; gx.textAlign = 'left'; gx.fillText('Barra Verde: Programada   |   Barra Azul: Alcançada', pL + 6, pT - 8); pulso += 0.04; requestAnimationFrame(loopGrafico); return; } const yM = pT + aH * (1 - d.meta / maxV);
+      if (horizonteAtual === 'anual') { const gW = aW / vals.length; const bW = Math.min(13, Math.max(6, gW * 0.28)); vals.forEach((v, i) => { const valReal = i === vals.length - 1 ? v + (fatAtual - 92000) : v; const m = d.metas[i]; const cx = pL + gW * i + gW / 2; const hP = aH * (m / maxV); const hR = aH * (valReal / maxV); gx.fillStyle = 'rgba(16, 185, 129, 0.35)'; gx.strokeStyle = '#10B981'; gx.lineWidth = 1.2; gx.fillRect(cx - bW - 2, pT + aH - hP, bW, hP); gx.strokeRect(cx - bW - 2, pT + aH - hP, bW, hP); gx.fillStyle = '#00A8E8'; gx.fillRect(cx + 2, pT + aH - hR, bW, hR); gx.fillStyle = '#94A3B8'; gx.font = '10.5px Inter, sans-serif'; gx.textAlign = 'center'; gx.fillText(d.labels[i], cx, h - 10); }); let hoverInfo = null; vals.forEach((v, i) => { const valReal = i === vals.length - 1 ? v + (fatAtual - 92000) : v; const m = d.metas[i]; const cx = pL + gW * i + gW / 2; if (mouseX >= cx - gW / 2 && mouseX <= cx + gW / 2 && mouseY >= pT && mouseY <= pT + aH) { hoverInfo = { mes: d.labels[i], prog: m, real: valReal, x: cx }; } }); gx.font = '700 11px Inter, sans-serif'; gx.textAlign = 'left'; gx.fillStyle = '#10B981'; gx.fillText('\u25a0 Receita Programada', pL + 6, pT - 8); gx.fillStyle = '#00A8E8'; gx.fillText('\u25a0 Receita Alcan\u00e7ada', pL + 158, pT - 8); if (hoverInfo) { const boxW = 178, boxH = 54; const bx = Math.min(w - pR - boxW, Math.max(pL, hoverInfo.x - boxW / 2)); const by = pT + 6; gx.fillStyle = 'rgba(5, 9, 20, 0.94)'; gx.strokeStyle = '#00A8E8'; gx.lineWidth = 1.2; gx.fillRect(bx, by, boxW, boxH); gx.strokeRect(bx, by, boxW, boxH); gx.fillStyle = '#FFFFFF'; gx.font = '700 11px Inter, sans-serif'; gx.fillText(hoverInfo.mes + ' \u2022 Comparativo', bx + 10, by + 16); gx.fillStyle = '#10B981'; gx.font = '600 11px Inter, sans-serif'; gx.fillText('Programada: ' + fmtMoeda(hoverInfo.prog), bx + 10, by + 32); gx.fillStyle = '#00A8E8'; gx.fillText('Alcan\u00e7ada: ' + fmtMoeda(hoverInfo.real), bx + 10, by + 47); } pulso += 0.04; requestAnimationFrame(loopGrafico); return; } const yM = pT + aH * (1 - d.meta / maxV);
       gx.save(); gx.setLineDash(new Array(6, 6)); gx.strokeStyle = '#10B981'; gx.beginPath(); gx.moveTo(pL, yM); gx.lineTo(w - pR, yM); gx.stroke(); gx.restore();
       gx.fillStyle = '#10B981'; gx.font = '700 11px Inter, sans-serif'; gx.fillText('Meta: ' + fmtMoeda(d.meta), pL + 8, yM - 6);
 
@@ -485,6 +485,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
