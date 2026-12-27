@@ -89,7 +89,7 @@
         <div style="display:flex; gap:6px; background:rgba(5,9,20,0.7); padding:4px; border-radius:8px;">
           <button type="button" class="pill-btn active" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('30d', this)">30 Dias</button>
           <button type="button" class="pill-btn" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('7d', this)">7 Dias</button>
-          <button type="button" class="pill-btn" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('hoje', this)">Ao Vivo (Hoje)</button>
+          <button type="button" class="pill-btn" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('hoje', this)">Hoje</button><button type="button" class="pill-btn" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('anual', this)">M&ecirc;s a M&ecirc;s</button>
         </div>
       </div>
       <div style="width:100%; height:245px;"><canvas id="grafico-vivo"></canvas></div><div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border-subtle);"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><span style="font-size:12px; font-weight:700; color:#FFFFFF;">Composi&ccedil;&atilde;o da Meta &amp; Ritmo Operacional</span><span style="font-size:11px; color:#00A8E8; font-weight:600;">Ciclo Vigente: 96% Mapeado</span></div><div style="display:flex; flex-direction:column; gap:10px;"><div><div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><span style="color:#CBD5E1;">Receita Efetivada (80%)</span><strong class="tabular" style="color:#00A8E8;">R$ 92.000</strong></div><div class="progress-track" style="height:6px; margin-top:0;"><div class="progress-bar" style="width:80%; background:#00A8E8;"></div></div></div><div><div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><span style="color:#CBD5E1;">Oportunidades Retidas no Funil (16%)</span><strong class="tabular" style="color:#F59E0B;">R$ 18.400</strong></div><div class="progress-track" style="height:6px; margin-top:0;"><div class="progress-bar" style="width:16%; background:#F59E0B;"></div></div></div><div><div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><span style="color:#CBD5E1;">Saldo para Supera&ccedil;&atilde;o da Meta (4%)</span><strong class="tabular" style="color:#10B981;">R$ 4.600</strong></div><div class="progress-track" style="height:6px; margin-top:0;"><div class="progress-bar" style="width:4%; background:#10B981;"></div></div></div></div></div>
@@ -244,7 +244,7 @@
     const seriesHorizonte = {
       '30d': { labels: new Array('Sem 1', 'Sem 2', 'Sem 3', 'Proje\u00e7\u00e3o'), vals: new Array(28000, 59000, 92000, 118500), meta: 115000 },
       '7d':  { labels: new Array('Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'S\u00e1b'), vals: new Array(14200, 16800, 15900, 18400, 21200, 24500), meta: 19000 },
-      'hoje':{ labels: new Array('08h', '10h', '12h', '14h', '16h', '18h'), vals: new Array(1800, 4200, 6900, 9400, 12800, 15600), meta: 14000 }
+      'hoje':{ labels: new Array('08h', '10h', '12h', '14h', '16h', '18h'), vals: new Array(1800, 4200, 6900, 9400, 12800, 15600), meta: 14000 }, 'anual':{ labels: new Array('Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'), vals: new Array(88000, 94000, 102000, 99000, 112000, 118000, 114000, 121000, 119000, 126000, 131000, 92000), meta: 115000, metas: new Array(90000, 95000, 100000, 105000, 110000, 115000, 115000, 120000, 120000, 125000, 130000, 115000) }
     };
 
     const fmtMoeda = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
@@ -457,7 +457,7 @@
         gx.fillText('R$' + Math.round((maxV * (1 - i / 4)) / 1000) + 'k', 4, y + 4);
       }
 
-      const yM = pT + aH * (1 - d.meta / maxV);
+      if (horizonteAtual === 'anual') { const gW = aW / vals.length; const bW = Math.min(13, Math.max(6, gW * 0.28)); vals.forEach((v, i) => { const valReal = i === vals.length - 1 ? v + (fatAtual - 92000) : v; const m = d.metas[i]; const cx = pL + gW * i + gW / 2; const hP = aH * (m / maxV); const hR = aH * (valReal / maxV); gx.fillStyle = 'rgba(16, 185, 129, 0.35)'; gx.strokeStyle = '#10B981'; gx.lineWidth = 1.2; gx.fillRect(cx - bW - 2, pT + aH - hP, bW, hP); gx.strokeRect(cx - bW - 2, pT + aH - hP, bW, hP); gx.fillStyle = '#00A8E8'; gx.fillRect(cx + 2, pT + aH - hR, bW, hR); gx.fillStyle = '#94A3B8'; gx.font = '10.5px Inter, sans-serif'; gx.textAlign = 'center'; gx.fillText(d.labels[i], cx, h - 10); }); gx.fillStyle = '#10B981'; gx.font = '700 11px Inter, sans-serif'; gx.textAlign = 'left'; gx.fillText('Barra Verde: Programada   |   Barra Azul: Alcançada', pL + 6, pT - 8); pulso += 0.04; requestAnimationFrame(loopGrafico); return; } const yM = pT + aH * (1 - d.meta / maxV);
       gx.save(); gx.setLineDash(new Array(6, 6)); gx.strokeStyle = '#10B981'; gx.beginPath(); gx.moveTo(pL, yM); gx.lineTo(w - pR, yM); gx.stroke(); gx.restore();
       gx.fillStyle = '#10B981'; gx.font = '700 11px Inter, sans-serif'; gx.fillText('Meta: ' + fmtMoeda(d.meta), pL + 8, yM - 6);
 
@@ -485,5 +485,8 @@
   </script>
 </body>
 </html>
+
+
+
 
 
