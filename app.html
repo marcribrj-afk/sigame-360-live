@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -92,7 +92,7 @@
           <button type="button" class="pill-btn" style="padding:5px 10px; font-size:11px;" onclick="trocarHorizonte('hoje', this)">Ao Vivo (Hoje)</button>
         </div>
       </div>
-      <div style="width:100%; height:365px;"><canvas id="grafico-vivo"></canvas></div>
+      <div style="width:100%; height:245px;"><canvas id="grafico-vivo"></canvas></div><div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border-subtle);"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><span style="font-size:12px; font-weight:700; color:#FFFFFF;">Composi&ccedil;&atilde;o da Meta &amp; Ritmo Operacional</span><span style="font-size:11px; color:#00A8E8; font-weight:600;">Ciclo Vigente: 96% Mapeado</span></div><div style="display:flex; flex-direction:column; gap:10px;"><div><div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><span style="color:#CBD5E1;">Receita Efetivada (80%)</span><strong class="tabular" style="color:#00A8E8;">R$ 92.000</strong></div><div class="progress-track" style="height:6px; margin-top:0;"><div class="progress-bar" style="width:80%; background:#00A8E8;"></div></div></div><div><div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><span style="color:#CBD5E1;">Oportunidades Retidas no Funil (16%)</span><strong class="tabular" style="color:#F59E0B;">R$ 18.400</strong></div><div class="progress-track" style="height:6px; margin-top:0;"><div class="progress-bar" style="width:16%; background:#F59E0B;"></div></div></div><div><div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:4px;"><span style="color:#CBD5E1;">Saldo para Supera&ccedil;&atilde;o da Meta (4%)</span><strong class="tabular" style="color:#10B981;">R$ 4.600</strong></div><div class="progress-track" style="height:6px; margin-top:0;"><div class="progress-bar" style="width:4%; background:#10B981;"></div></div></div></div></div>
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; padding-top:16px; border-top:1px solid var(--border-subtle);">
         <div><span style="font-size:11px; color:#94A3B8;">Meta Mensal</span><div id="lbl-meta-mensal" class="tabular" style="font-size:16px; font-weight:700; color:#FFFFFF;">R$ 115.000</div></div>
         <div><span style="font-size:11px; color:#94A3B8;">Proje&ccedil;&atilde;o de Fechamento</span><div id="proj-fechamento" class="tabular" style="font-size:16px; font-weight:700; color:#10B981;">R$ 118.500</div></div>
@@ -441,7 +441,7 @@
     const cv = document.getElementById('grafico-vivo');
     const gx = cv.getContext('2d');
     function loopGrafico() {
-      const w = cv.parentElement.clientWidth || 620, h = 365;
+      const w = cv.parentElement.clientWidth || 620, h = 245;
       cv.width = w; cv.height = h;
       gx.clearRect(0, 0, w, h);
       const d = seriesHorizonte[horizonteAtual];
@@ -485,3 +485,4 @@
   </script>
 </body>
 </html>
+
