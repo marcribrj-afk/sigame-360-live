@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGA-ME 360 | Centro de Comando Vivo</title>
+  <title>SIGA-ME 360 | Centro de Comando Executivo</title>
   <link rel="icon" type="image/png" href="icone-sigame.png" />
   <link rel="stylesheet" href="styles.css" />
   <style>
     .top-bar { position: sticky; top: 0; z-index: 30; background: rgba(5, 9, 20, 0.92); backdrop-filter: blur(18px); border-bottom: 1px solid var(--border-subtle); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
     .nav-pills { display: flex; gap: 4px; background: rgba(15, 23, 42, 0.85); padding: 4px; border-radius: 10px; border: 1px solid var(--border-subtle); flex-shrink: 0; }
-    .pill-btn { background: transparent; border: none; color: var(--text-muted); padding: 7px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .pill-btn { background: transparent; border: none; color: var(--text-muted); padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .pill-btn:hover { color: #FFFFFF; }
     .pill-btn.active { background: var(--cyan); color: #050914; box-shadow: 0 0 14px rgba(0, 168, 232, 0.45); }
     .ticker-strip { max-width: 1360px; margin: 18px auto 0; padding: 0 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -18,10 +18,11 @@
     .kpi-live::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
     .kpi-live.green::after { background: linear-gradient(90deg, transparent, var(--green), transparent); }
     .kpi-live.amber::after { background: linear-gradient(90deg, transparent, var(--amber), transparent); }
-    .command-grid { max-width: 1360px; margin: 18px auto; padding: 0 24px 36px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; }
+    .command-grid { max-width: 1360px; margin: 18px auto; padding: 0 24px 36px; display: grid; grid-template-columns: 1.4fr 1.05fr; gap: 20px; }
     @media (max-width: 1024px) { .command-grid { grid-template-columns: 1fr; } }
-    .decision-card { background: rgba(11, 19, 43, 0.78); border: 1px solid rgba(0, 168, 232, 0.28); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .decision-card { background: rgba(11, 19, 43, 0.78); border: 1px solid rgba(0, 168, 232, 0.28); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
     .decision-card.done { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
+    .decision-card.perf { border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(145deg, rgba(11, 19, 43, 0.9), rgba(16, 185, 129, 0.07)); }
     .progress-track { width: 100%; height: 8px; background: rgba(148, 163, 184, 0.15); border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .progress-bar { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
     .table-dark { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
@@ -37,16 +38,16 @@
       </div>
       <div style="height:20px; width:1px; background:rgba(148,163,184,0.2); flex-shrink:0;"></div>
       <div style="min-width:0;">
-        <div id="header-empresa" style="font-size:12.5px; font-weight:700; color:#FFFFFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">REcar Auto Center &bull; Opera&ccedil;&atilde;o Especializada</div>
-        <div style="display:flex; align-items:center; gap:6px; font-size:10.5px; color:#10B981;"><span class="live-dot"></span> Monitoramento Financeiro Ativo</div>
+        <div id="header-empresa" style="font-size:12.5px; font-weight:700; color:#FFFFFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Unidade Empresarial &bull; Ambiente Privado</div>
+        <div style="display:flex; align-items:center; gap:6px; font-size:10.5px; color:#10B981;"><span class="live-dot"></span> Ambiente Isolado &amp; Monitoramento Ativo</div>
       </div>
     </div>
 
     <nav class="nav-pills">
       <button type="button" class="pill-btn active" onclick="mudarVisao('comando', this)">Centro de Comando</button>
-      <button type="button" class="pill-btn" onclick="mudarVisao('radar', this)">Radar (14)</button>
+      <button type="button" class="pill-btn" onclick="mudarVisao('radar', this)">Oportunidades (<span id="badge-radar">14</span>)</button>
       <button type="button" class="pill-btn" onclick="mudarVisao('equipe', this)">Equipe</button>
-      <button type="button" class="pill-btn" onclick="mudarVisao('calibragem', this)">Calibragem</button>
+      <button type="button" class="pill-btn" onclick="mudarVisao('perfil', this)">Perfil &amp; Dados</button>
     </nav>
 
     <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
@@ -64,7 +65,7 @@
     <div class="glass-panel kpi-live amber" onclick="mudarVisao('radar', document.querySelectorAll('.pill-btn')[1])">
       <div style="font-size:11px; font-weight:700; color:#F59E0B; text-transform:uppercase;">Receita Retida na Opera&ccedil;&atilde;o</div>
       <div id="kpi-parado" class="tabular" style="font-size:26px; font-weight:800; color:#F59E0B; margin-top:6px;">R$ 18.400</div>
-      <div style="font-size:12px; color:#94A3B8; margin-top:4px;">14 oportunidades prontas para a&ccedil;&atilde;o &rarr;</div>
+      <div id="kpi-parado-sub" style="font-size:12px; color:#94A3B8; margin-top:4px;">14 atendimentos eleg&iacute;veis &rarr;</div>
     </div>
     <div class="glass-panel kpi-live green">
       <div style="font-size:11px; font-weight:700; color:#10B981; text-transform:uppercase;">Lucro Recuperado (O SIGA)</div>
@@ -93,21 +94,21 @@
       </div>
       <div style="width:100%; height:265px;"><canvas id="grafico-vivo"></canvas></div>
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; padding-top:16px; border-top:1px solid var(--border-subtle);">
-        <div><span style="font-size:11px; color:#94A3B8;">Meta Mensal</span><div class="tabular" style="font-size:16px; font-weight:700; color:#FFFFFF;">R$ 115.000</div></div>
+        <div><span style="font-size:11px; color:#94A3B8;">Meta Mensal</span><div id="lbl-meta-mensal" class="tabular" style="font-size:16px; font-weight:700; color:#FFFFFF;">R$ 115.000</div></div>
         <div><span style="font-size:11px; color:#94A3B8;">Proje&ccedil;&atilde;o de Fechamento</span><div id="proj-fechamento" class="tabular" style="font-size:16px; font-weight:700; color:#10B981;">R$ 118.500</div></div>
         <div><span style="font-size:11px; color:#94A3B8;">Margem M&eacute;dia Operacional</span><div class="tabular" style="font-size:16px; font-weight:700; color:#00A8E8;">34,5%</div></div>
       </div>
     </div>
 
     <div class="glass-panel" style="padding:24px; display:flex; flex-direction:column;">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--border-subtle);">
         <div style="display:flex; align-items:center; gap:12px;">
           <div style="width:42px; height:42px; border-radius:50%; overflow:hidden; border:1.5px solid #00A8E8; background:#0B132B;">
             <img src="avatar-siga.png" alt="O SIGA" style="width:100%; height:100%; object-fit:cover; transform:scale(1.65);" />
           </div>
           <div>
             <div style="font-size:15px; font-weight:700; color:#FFFFFF;">Mesa de Decis&atilde;o &bull; O SIGA</div>
-            <div style="font-size:11.5px; color:#00A8E8;">A&ccedil;&otilde;es prontas aguardando sua autoriza&ccedil;&atilde;o</div>
+            <div style="font-size:11.5px; color:#00A8E8;">Recomenda&ccedil;&otilde;es sob medida para sua opera&ccedil;&atilde;o</div>
           </div>
         </div>
         <span style="font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(0,168,232,0.15); color:#00A8E8;">Governan&ccedil;a Ativa</span>
@@ -115,16 +116,15 @@
       <div id="lista-decisoes" style="flex:1; overflow-y:auto;"></div>
     </div>
   </main>
-
   <section id="visao-radar" style="display:none; max-width:1360px; margin:18px auto; padding:0 24px 36px;">
     <div class="glass-panel" style="padding:24px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
-        <div><h2 style="font-size:20px; font-weight:700; color:#FFFFFF;">Radar de Oportunidades em Aberto (14 Atendimentos &bull; R$ 18.400)</h2><p style="font-size:13px; color:#94A3B8; margin-top:4px;">Propostas comerciais e retornos preventivos eleg&iacute;veis para convers&atilde;o imediata.</p></div>
+        <div><h2 id="titulo-radar" style="font-size:20px; font-weight:700; color:#FFFFFF;">Oportunidades em Aberto (14 Atendimentos)</h2><p style="font-size:13px; color:#94A3B8; margin-top:4px;">Propostas comerciais, retornos preventivos e reativa&ccedil;&otilde;es eleg&iacute;veis para convers&atilde;o imediata.</p></div>
         <button type="button" class="btn-cyber" onclick="mudarVisao('comando', document.querySelectorAll('.pill-btn')[0])">Voltar ao Centro de Comando</button>
       </div>
-      <div style="max-height:400px; overflow-y:auto;">
+      <div style="max-height:420px; overflow-y:auto;">
         <table class="table-dark">
-          <thead><tr><th>#</th><th>Cliente / Conta</th><th>Escopo / Atendimento</th><th>Valor Estimado</th><th>Tempo Retido</th><th>A&ccedil;&atilde;o Direta</th></tr></thead>
+          <thead><tr><th>#</th><th>Cliente / Conta</th><th>Escopo / Atendimento</th><th>Valor Estimado</th><th>Situa&ccedil;&atilde;o</th><th>A&ccedil;&atilde;o Direta</th></tr></thead>
           <tbody id="tabela-radar"></tbody>
         </table>
       </div>
@@ -134,140 +134,112 @@
   <section id="visao-equipe" style="display:none; max-width:1360px; margin:18px auto; padding:0 24px 36px;">
     <div class="glass-panel" style="padding:24px;">
       <h2 style="font-size:20px; font-weight:700; color:#FFFFFF; margin-bottom:6px;">Placar Vivo de Performance &amp; Ganho M&uacute;tuo</h2>
-      <p style="font-size:13px; color:#94A3B8; margin-bottom:22px;">Acompanhamento em tempo real das metas de curto prazo e bonifica&ccedil;&atilde;o transparente.</p>
+      <p style="font-size:13px; color:#94A3B8; margin-bottom:22px;">Acompanhamento em tempo real das metas de curto prazo e bonifica&ccedil;&atilde;o transparente vinculada &agrave; margem incremental.</p>
       <div id="grid-equipe" style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;"></div>
     </div>
   </section>
 
-  <section id="visao-calibragem" style="display:none; max-width:1360px; margin:18px auto; padding:0 24px 36px;">
+  <section id="visao-perfil" style="display:none; max-width:1360px; margin:18px auto; padding:0 24px 36px;">
     <div class="glass-panel" style="padding:24px; margin-bottom:20px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
         <div>
-          <h2 style="font-size:20px; font-weight:700; color:#FFFFFF;">Central de Dados &amp; Calibragem da Opera&ccedil;&atilde;o</h2>
-          <p style="font-size:13px; color:#94A3B8; margin-top:4px;">Zere os dados de demonstra&ccedil;&atilde;o ou alimente o sistema pelo canal mais adequado &agrave; sua empresa.</p>
+          <h2 style="font-size:20px; font-weight:700; color:#FFFFFF;">DNA Operacional &amp; Diferencial Competitivo</h2>
+          <p style="font-size:13px; color:#94A3B8; margin-top:4px;">Informe a realidade do seu neg&oacute;cio para que O SIGA adapte suas recomenda&ccedil;&otilde;es &agrave; sua regi&atilde;o, capacidade e diferenciais.</p>
         </div>
         <div style="display:flex; gap:10px;">
-          <button type="button" class="btn-ghost" style="border-color:#F59E0B; color:#F59E0B;" onclick="zerarDadosOperacao()">Zerar Todos os Dados</button>
-          <button type="button" class="btn-ghost" onclick="restaurarDemonstracao()">Restaurar Demonstra&ccedil;&atilde;o</button>
+          <button type="button" class="btn-ghost" style="border-color:#F59E0B; color:#F59E0B;" onclick="zerarDadosOperacao()">Zerar Opera&ccedil;&atilde;o</button>
+          <button type="button" class="btn-ghost" onclick="restaurarDemonstracao()">Restaurar Exemplo</button>
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px;">
-        <div><label style="font-size:12px; color:#CBD5E1; font-weight:600;">Nome da Empresa</label><input id="inp-empresa" type="text" class="input-dark" placeholder="Ex.: REcar Auto Center" /></div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px;">
+        <div><label style="font-size:12px; color:#CBD5E1; font-weight:600;">Nome da Sua Empresa</label><input id="inp-empresa" type="text" class="input-dark" placeholder="Ex.: Cl&iacute;nica Vida / Padaria Central" /></div>
+        <div><label style="font-size:12px; color:#CBD5E1; font-weight:600;">Ramo de Atua&ccedil;&atilde;o</label><input id="inp-ramo" type="text" class="input-dark" placeholder="Ex.: Odontologia, Com&eacute;rcio, Oficina" /></div>
+        <div><label style="font-size:12px; color:#CBD5E1; font-weight:600;">Pra&ccedil;a e Raio de Atua&ccedil;&atilde;o</label><input id="inp-regiao" type="text" class="input-dark" placeholder="Ex.: Ilha do Governador - 8 km" /></div>
+        <div><label style="font-size:12px; color:#CBD5E1; font-weight:600;">Capacidade Di&aacute;ria de Entrega</label><input id="inp-capacidade" type="text" class="input-dark" placeholder="Ex.: 15 atendimentos / dia" /></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 2fr auto; gap:14px; align-items:end; margin-bottom:10px;">
         <div><label style="font-size:12px; color:#CBD5E1; font-weight:600;">Meta Mensal (R$)</label><input id="inp-meta" type="number" class="input-dark" placeholder="115000" /></div>
         <div><label style="font-size:12px; color:#CBD5E1; font-weight:600;">Faturamento Atual (R$)</label><input id="inp-fat" type="number" class="input-dark" placeholder="92000" /></div>
-        <div style="display:flex; align-items:end;"><button type="button" class="btn-cyber" style="width:100%; height:44px;" onclick="salvarParametrosReais()">Aplicar Par&acirc;metros</button></div>
-      </div>
-
-      <div style="margin-top:20px; padding-top:18px; border-top:1px solid rgba(148,163,184,0.14);">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-          <button type="button" class="pill-btn active" onclick="trocarCanal('manual', this)">1. Cadastro Manual</button>
-          <button type="button" class="pill-btn" onclick="trocarCanal('texto', this)">2. Texto R&aacute;pido (O SIGA)</button>
-          <button type="button" class="pill-btn" onclick="trocarCanal('csv', this)">3. Planilha (CSV)</button>
-          <button type="button" class="pill-btn" onclick="trocarCanal('api', this)">4. Integra&ccedil;&atilde;o ERP / API</button>
-        </div>
-
-        <div id="canal-manual" style="display:grid; grid-template-columns:1.2fr 1.5fr 0.8fr 0.8fr auto; gap:10px; align-items:end;">
-          <div><label style="font-size:11.5px; color:#94A3B8;">Cliente</label><input id="opp-cliente" type="text" class="input-dark" placeholder="Nome do cliente" /></div>
-          <div><label style="font-size:11.5px; color:#94A3B8;">Servi&ccedil;o / Produto</label><input id="opp-escopo" type="text" class="input-dark" placeholder="Descri&ccedil;&atilde;o" /></div>
-          <div><label style="font-size:11.5px; color:#94A3B8;">Valor (R$)</label><input id="opp-valor" type="number" class="input-dark" placeholder="1500" /></div>
-          <div><label style="font-size:11.5px; color:#94A3B8;">Status</label><input id="opp-tempo" type="text" class="input-dark" placeholder="Parada h&aacute; 4 dias" /></div>
-          <button type="button" class="btn-emerald" style="height:44px;" onclick="adicionarOportunidadeReal()">+ Incluir</button>
-        </div>
-
-        <div id="canal-texto" style="display:none;">
-          <label style="font-size:12px; color:#94A3B8;">Anota&ccedil;&atilde;o livre (Ex.: <em>Jo&atilde;o Silva, Revis&atilde;o de Freios, 1850</em>)</label>
-          <div style="display:flex; gap:10px; margin-top:6px;">
-            <input id="inp-texto-livre" type="text" class="input-dark" style="margin-top:0;" placeholder="Cliente, Servi&ccedil;o, Valor" />
-            <button type="button" class="btn-emerald" onclick="interpretarTextoLivre()">Processar com O SIGA</button>
-          </div>
-        </div>
-
-        <div id="canal-csv" style="display:none;">
-          <label style="font-size:12px; color:#94A3B8;">Arquivo <strong>.CSV</strong> com colunas: <em>Cliente; Servico; Valor; Status</em></label>
-          <input type="file" accept=".csv,.txt" class="input-dark" style="margin-top:8px;" onchange="importarCSV(event)" />
-        </div>
-
-        <div id="canal-api" style="display:none; background:rgba(5,9,20,0.6); border:1px solid rgba(0,168,232,0.25); border-radius:12px; padding:16px;">
-          <div style="font-size:13px; font-weight:700; color:#00A8E8;">Endpoint Webhook Ativo para Sistemas Emissores (ERP / CRM)</div>
-          <div style="font-size:12px; color:#CBD5E1; margin-top:6px; font-family:monospace;">POST https://sigame360.com.br</div>
-        </div>
+        <div><label style="font-size:12px; color:#00A8E8; font-weight:700;">Seu Diferencial Competitivo (O que voc&ecirc; faz que os concorrentes n&atilde;o t&ecirc;m?)</label><input id="inp-diferencial" type="text" class="input-dark" placeholder="Ex.: Leva-e-traz gratuito, atendimento sem fila, entrega expressa em 40 min" /></div>
+        <button type="button" class="btn-cyber" style="height:44px; white-space:nowrap;" onclick="salvarPerfilEmpresa()">Salvar DNA &amp; Atualizar SIGA</button>
       </div>
     </div>
 
     <div class="glass-panel" style="padding:24px;">
-      <h2 style="font-size:18px; font-weight:700; color:#FFFFFF; margin-bottom:6px;">Modelos Setoriais Pr&eacute;-Configurados</h2>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:14px;">
-        <div class="motor-item" style="cursor:pointer;" onclick="aplicarSegmento('automotivo')"><div style="color:#00A8E8; font-weight:700; font-size:12px;">PERFIL 01</div><div style="font-size:16px; font-weight:700; color:#FFFFFF; margin-top:4px;">Auto Center &amp; Autope&ccedil;as</div></div>
-        <div class="motor-item" style="cursor:pointer;" onclick="aplicarSegmento('seguranca')"><div style="color:#10B981; font-weight:700; font-size:12px;">PERFIL 02</div><div style="font-size:16px; font-weight:700; color:#FFFFFF; margin-top:4px;">Prote&ccedil;&atilde;o Patrimonial</div></div>
-        <div class="motor-item" style="cursor:pointer;" onclick="aplicarSegmento('servicos')"><div style="color:#F59E0B; font-weight:700; font-size:12px;">PERFIL 03</div><div style="font-size:16px; font-weight:700; color:#FFFFFF; margin-top:4px;">Servi&ccedil;os &amp; Cl&iacute;nicas</div></div>
+      <h3 style="font-size:17px; font-weight:700; color:#FFFFFF; margin-bottom:14px;">Alimenta&ccedil;&atilde;o de Oportunidades &amp; Dados da Opera&ccedil;&atilde;o</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+        <button type="button" class="pill-btn active" onclick="trocarCanal('manual', this)">1. Cadastro Manual</button>
+        <button type="button" class="pill-btn" onclick="trocarCanal('texto', this)">2. Texto R&aacute;pido (O SIGA)</button>
+        <button type="button" class="pill-btn" onclick="trocarCanal('csv', this)">3. Planilha (CSV)</button>
+        <button type="button" class="pill-btn" onclick="trocarCanal('api', this)">4. Integra&ccedil;&atilde;o ERP / API</button>
+      </div>
+
+      <div id="canal-manual" style="display:grid; grid-template-columns:1.2fr 1.5fr 0.8fr 0.8fr auto; gap:10px; align-items:end;">
+        <div><label style="font-size:11.5px; color:#94A3B8;">Cliente</label><input id="opp-cliente" type="text" class="input-dark" placeholder="Nome do cliente" /></div>
+        <div><label style="font-size:11.5px; color:#94A3B8;">Servi&ccedil;o / Produto</label><input id="opp-escopo" type="text" class="input-dark" placeholder="Descri&ccedil;&atilde;o" /></div>
+        <div><label style="font-size:11.5px; color:#94A3B8;">Valor (R$)</label><input id="opp-valor" type="number" class="input-dark" placeholder="1500" /></div>
+        <div><label style="font-size:11.5px; color:#94A3B8;">Situa&ccedil;&atilde;o</label><input id="opp-tempo" type="text" class="input-dark" placeholder="Parada h&aacute; 4 dias" /></div>
+        <button type="button" class="btn-emerald" style="height:44px;" onclick="adicionarOportunidadeReal()">+ Incluir</button>
+      </div>
+
+      <div id="canal-texto" style="display:none;">
+        <label style="font-size:12px; color:#94A3B8;">Anota&ccedil;&atilde;o livre (Ex.: <em>Jo&atilde;o Silva, Avalia&ccedil;&atilde;o Completa, 1850</em>)</label>
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <input id="inp-texto-livre" type="text" class="input-dark" style="margin-top:0;" placeholder="Cliente, Servi&ccedil;o, Valor" />
+          <button type="button" class="btn-emerald" onclick="interpretarTextoLivre()">Processar com O SIGA</button>
+        </div>
+      </div>
+
+      <div id="canal-csv" style="display:none;">
+        <label style="font-size:12px; color:#94A3B8;">Arquivo <strong>.CSV</strong> com colunas: <em>Cliente; Servico; Valor; Situacao</em></label>
+        <input type="file" accept=".csv,.txt" class="input-dark" style="margin-top:8px;" onchange="importarCSV(event)" />
+      </div>
+
+      <div id="canal-api" style="display:none; background:rgba(5,9,20,0.6); border:1px solid rgba(0,168,232,0.25); border-radius:12px; padding:16px;">
+        <div style="font-size:13px; font-weight:700; color:#00A8E8;">Endpoint Webhook Privado para Sistemas Emissores (ERP / CRM)</div>
+        <div style="font-size:12px; color:#CBD5E1; margin-top:6px; font-family:monospace;">POST https://sigame360.com.br</div>
       </div>
     </div>
   </section>
-
   <script>
-    const radar14 = new Array(
-      { cliente: "Carlos Eduardo Mendes", escopo: "Revis\u00e3o Preventiva 60.000 km", valor: 1850, tempo: "Vencida h\u00e1 12 dias" },
-      { cliente: "Fernanda Albuquerque", escopo: "Sistema de Freios e Pastilhas", valor: 1400, tempo: "Parada h\u00e1 4 dias" },
-      { cliente: "Roberto Vasconcelos", escopo: "Troca de Fluido de Transmiss\u00e3o", valor: 1650, tempo: "Parada h\u00e1 5 dias" },
-      { cliente: "Mariana Costa Siqueira", escopo: "Diagn\u00f3stico Eletr\u00f4nico e Alinhamento", valor: 950, tempo: "Retorno pendente" },
-      { cliente: "Henrique Sampaio Neto", escopo: "Revis\u00e3o Semestral Completa", valor: 1500, tempo: "Vencida h\u00e1 8 dias" },
-      { cliente: "Patr\u00edcia Moura Lima", escopo: "Suspens\u00e3o Dianteira e Amortecedores", valor: 2100, tempo: "Parada h\u00e1 6 dias" },
-      { cliente: "Ricardo Monteiro Filho", escopo: "Troca de \u00d3leo e Filtros Originais", valor: 850, tempo: "Vencida h\u00e1 15 dias" },
-      { cliente: "Juliana Tavares Rocha", escopo: "Higieniza\u00e7\u00e3o de Ar e Arrefecimento", valor: 780, tempo: "Retorno pendente" },
-      { cliente: "Alexandre Borges Pinto", escopo: "Revis\u00e3o Preventiva 40.000 km", valor: 1420, tempo: "Vencida h\u00e1 5 dias" },
-      { cliente: "Camila Farias Rezende", escopo: "Bateria AGM e Alternador", valor: 1350, tempo: "Parada h\u00e1 3 dias" },
-      { cliente: "Gustavo Peixoto Alves", escopo: "Kit Correia Dentada e Tensor", valor: 1600, tempo: "Parada h\u00e1 7 dias" },
-      { cliente: "Beatriz Nogueira Dias", escopo: "Balanceamento e Geometria 3D", valor: 650, tempo: "Retorno pendente" },
-      { cliente: "Marcelo Andrade Silva", escopo: "Revis\u00e3o Preventiva 80.000 km", valor: 1450, tempo: "Vencida h\u00e1 10 dias" },
-      { cliente: "Renata Campos Duarte", escopo: "Inje\u00e7\u00e3o Eletr\u00f4nica e Velas", valor: 850, tempo: "Parada h\u00e1 4 dias" }
+    let empresaNome = "Unidade Empresarial \u2022 Ambiente Privado";
+    let empresaRamo = "Servi\u00e7os & Com\u00e9rcio Especializado";
+    let empresaRegiao = "Raio local de atendimento";
+    let empresaCapacidade = "15 atendimentos / dia";
+    let empresaDiferencial = "Atendimento consultivo personalizado com garantia estendida";
+
+    let fatAtual = 92000, retidoAtual = 18400, lucroAtual = 0, horizonteAtual = '30d', pulso = 0;
+
+    let listaRadar = new Array(
+      { cliente: "Carlos Eduardo Mendes", escopo: "Atendimento Preventivo Programado", valor: 1850, tempo: "Vencido h\u00e1 12 dias" },
+      { cliente: "Fernanda Albuquerque", escopo: "Proposta Comercial Especializada", valor: 1400, tempo: "Parada h\u00e1 4 dias" },
+      { cliente: "Roberto Vasconcelos", escopo: "Servi\u00e7o T\u00e9cnico Complementar", valor: 1650, tempo: "Parada h\u00e1 5 dias" },
+      { cliente: "Mariana Costa Siqueira", escopo: "Diagn\u00f3stico e Plano de Acompanhamento", valor: 950, tempo: "Retorno pendente" },
+      { cliente: "Henrique Sampaio Neto", escopo: "Renova\u00e7\u00e3o Peri\u00f3dica de Carteira", valor: 1500, tempo: "Vencido h\u00e1 8 dias" },
+      { cliente: "Patr\u00edcia Moura Lima", escopo: "Or\u00e7amento Integral Aprovado Parcialmente", valor: 2100, tempo: "Parada h\u00e1 6 dias" },
+      { cliente: "Ricardo Monteiro Filho", escopo: "Reposi\u00e7\u00e3o e Manuten\u00e7\u00e3o Recorrente", valor: 850, tempo: "Vencido h\u00e1 15 dias" },
+      { cliente: "Juliana Tavares Rocha", escopo: "Pacote Preventivo Complementar", valor: 780, tempo: "Retorno pendente" },
+      { cliente: "Alexandre Borges Pinto", escopo: "Atendimento de Ciclo Semestral", valor: 1420, tempo: "Vencido h\u00e1 5 dias" },
+      { cliente: "Camila Farias Rezende", escopo: "Proposta Comercial em Negocia\u00e7\u00e3o", valor: 1350, tempo: "Parada h\u00e1 3 dias" },
+      { cliente: "Gustavo Peixoto Alves", escopo: "Escopo T\u00e9cnico Completo", valor: 1600, tempo: "Parada h\u00e1 7 dias" },
+      { cliente: "Beatriz Nogueira Dias", escopo: "Avalia\u00e7\u00e3o e Ajuste Programado", valor: 650, tempo: "Retorno pendente" },
+      { cliente: "Marcelo Andrade Silva", escopo: "Manuten\u00e7\u00e3o Preventiva de Ciclo", valor: 1450, tempo: "Vencido h\u00e1 10 dias" },
+      { cliente: "Renata Campos Duarte", escopo: "Or\u00e7amento Pendente de Confirma\u00e7\u00e3o", valor: 850, tempo: "Parada h\u00e1 4 dias" }
     );
 
-    const perfis = {
-      automotivo: {
-        empresa: "REcar Auto Center \u2022 Opera\u00e7\u00e3o Especializada",
-        decisoes: new Array(
-          { id: 1, titulo: "Retorno Preventivo Semestral (9 Clientes)", impacto: 8650, lucro: 2940, desc: "Acionamento personalizado para clientes na janela de revis\u00e3o preventiva com leva-e-traz.", aprovada: false },
-          { id: 2, titulo: "Recupera\u00e7\u00e3o de Or\u00e7amentos Pendentes (5 Propostas)", impacto: 9750, lucro: 3315, desc: "Propostas t\u00e9cnicas aguardando resposta h\u00e1 mais de 72 horas com pe\u00e7as em estoque interno.", aprovada: false }
-        ),
-        radar: radar14.slice(),
-        equipe: new Array(
-          { nome: "Atendimento & P\u00e1tio", meta: 85, bonus: 150, cor: "#00A8E8" },
-          { nome: "Equipe T\u00e9cnica", meta: 79, bonus: 100, cor: "#10B981" },
-          { nome: "Consultoria Autope\u00e7as", meta: 72, bonus: 100, cor: "#F59E0B" }
-        )
-      },
-      seguranca: {
-        empresa: "FortSecurity \u2022 Prote\u00e7\u00e3o Patrimonial",
-        decisoes: new Array(
-          { id: 1, titulo: "Fechamento de Projetos de CFTV e Acesso (6 Propostas)", impacto: 11200, lucro: 3920, desc: "Propostas comerciais enviadas esta semana aguardando valida\u00e7\u00e3o final.", aprovada: false },
-          { id: 2, titulo: "Renova\u00e7\u00e3o Preventiva de Contratos (8 Clientes)", impacto: 7200, lucro: 2520, desc: "Clientes com sistemas instalados h\u00e1 mais de 12 meses eleg\u00edveis para revis\u00e3o.", aprovada: false }
-        ),
-        radar: radar14.map((r, i) => ({ cliente: r.cliente, escopo: "Projeto CFTV & Monitoramento #" + (i + 1), valor: r.valor, tempo: r.tempo })),
-        equipe: new Array(
-          { nome: "Consultoria Comercial", meta: 82, bonus: 225, cor: "#00A8E8" },
-          { nome: "T\u00e9cnicos de Implanta\u00e7\u00e3o", meta: 76, bonus: 150, cor: "#10B981" },
-          { nome: "Central de Monitoramento", meta: 88, bonus: 90, cor: "#F59E0B" }
-        )
-      },
-      servicos: {
-        empresa: "Opera\u00e7\u00e3o Corporativa \u2022 Servi\u00e7os Especializados",
-        decisoes: new Array(
-          { id: 1, titulo: "Reativa\u00e7\u00e3o de Carteira Ativa (8 Clientes)", impacto: 9600, lucro: 3360, desc: "Clientes com ciclo de retorno vencido prontos para agendamento priorit\u00e1rio.", aprovada: false },
-          { id: 2, titulo: "Convers\u00e3o de Planos em Aberto (6 Propostas)", impacto: 8800, lucro: 3080, desc: "Propostas apresentadas nos \u00faltimos 5 dias sem retorno definitivo.", aprovada: false }
-        ),
-        radar: radar14.map((r, i) => ({ cliente: r.cliente, escopo: "Plano de Acompanhamento #" + (i + 1), valor: r.valor, tempo: r.tempo })),
-        equipe: new Array(
-          { nome: "Relacionamento & Agenda", meta: 86, bonus: 200, cor: "#00A8E8" },
-          { nome: "Especialistas de Atendimento", meta: 80, bonus: 150, cor: "#10B981" },
-          { nome: "Expans\u00e3o Comercial", meta: 74, bonus: 130, cor: "#F59E0B" }
-        )
-      }
-    };
+    let listaDecisoes = new Array(
+      { id: 1, tipo: 'monetizacao', titulo: "Retorno Preventivo Programado (9&nbsp;Clientes)", impacto: 8650, lucro: 2940, desc: "Acionamento ativo dos clientes na janela de retorno utilizando o diferencial da sua empresa dentro da sua capacidade di\u00e1ria.", aprovada: false },
+      { id: 2, tipo: 'monetizacao', titulo: "Recupera\u00e7\u00e3o de Or\u00e7amentos Pendentes (5&nbsp;Propostas)", impacto: 9750, lucro: 3315, desc: "Propostas aguardando resposta h\u00e1 mais de 72 horas com abordagem consultiva direcionada ao fechamento.", aprovada: false },
+      { id: 3, tipo: 'performance', titulo: "Evolu\u00e7\u00e3o de Performance: Protocolo Consultivo (15&nbsp;Dias)", impacto: 14200, lucro: 4820, desc: "Comparativo A/B: aplicar checklist preventivo na recep\u00e7\u00e3o destacando seu diferencial competitivo eleva o ticket m\u00e9dio em +22% frente ao modelo atual.", aprovada: false }
+    );
 
-    let segAtual = localStorage.getItem('sigame_segmento') || 'automotivo';
-    if (!perfis[segAtual]) segAtual = 'automotivo';
-    let fatAtual = 92000, retidoAtual = 18400, lucroAtual = 0, horizonteAtual = '30d', pulso = 0;
+    const equipeFrentes = new Array(
+      { nome: "Atendimento & Recepção", meta: 85, bonus: 150, cor: "#00A8E8" },
+      { nome: "Execução Operacional", meta: 79, bonus: 100, cor: "#10B981" },
+      { nome: "Conversão & Pós-Venda", meta: 72, bonus: 100, cor: "#F59E0B" }
+    );
 
     const seriesHorizonte = {
       '30d': { labels: new Array('Sem 1', 'Sem 2', 'Sem 3', 'Proje\u00e7\u00e3o'), vals: new Array(28000, 59000, 92000, 118500), meta: 115000 },
@@ -278,7 +250,7 @@
     const fmtMoeda = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
     function mudarVisao(nome, btn) {
-      new Array('comando', 'radar', 'equipe', 'calibragem').forEach(v => {
+      new Array('comando', 'radar', 'equipe', 'perfil').forEach(v => {
         document.getElementById('visao-' + v).style.display = v === nome ? (v === 'comando' ? 'grid' : 'block') : 'none';
       });
       document.querySelectorAll('.nav-pills .pill-btn').forEach(b => b.classList.remove('active'));
@@ -300,63 +272,98 @@
     }
 
     function salvarEstadoLocal() {
-      localStorage.setItem('sigame_dados_v1', JSON.stringify({
-        seg: segAtual, empresa: perfis[segAtual].empresa, fat: fatAtual, retido: retidoAtual,
-        lucro: lucroAtual, meta: seriesHorizonte['30d'].meta, radar: perfis[segAtual].radar, decisoes: perfis[segAtual].decisoes
+      localStorage.setItem('sigame_privado_v1', JSON.stringify({
+        empresaNome, empresaRamo, empresaRegiao, empresaCapacidade, empresaDiferencial,
+        fatAtual, retidoAtual, lucroAtual, meta: seriesHorizonte['30d'].meta, listaRadar, listaDecisoes
       }));
     }
 
     function carregarEstadoLocal() {
-      const salvo = localStorage.getItem('sigame_dados_v1');
+      const salvo = localStorage.getItem('sigame_privado_v1');
       if (!salvo) return;
       const d = JSON.parse(salvo);
-      segAtual = d.seg || segAtual; perfis[segAtual].empresa = d.empresa;
-      fatAtual = d.fat; retidoAtual = d.retido; lucroAtual = d.lucro;
+      empresaNome = d.empresaNome || empresaNome;
+      empresaRamo = d.empresaRamo || empresaRamo;
+      empresaRegiao = d.empresaRegiao || empresaRegiao;
+      empresaCapacidade = d.empresaCapacidade || empresaCapacidade;
+      empresaDiferencial = d.empresaDiferencial || empresaDiferencial;
+      fatAtual = d.fatAtual; retidoAtual = d.retidoAtual; lucroAtual = d.lucroAtual;
       seriesHorizonte['30d'].meta = d.meta;
       seriesHorizonte['30d'].vals = new Array(Math.round(fatAtual * 0.3), Math.round(fatAtual * 0.65), fatAtual, Math.round(fatAtual * 1.15));
-      perfis[segAtual].radar = d.radar; perfis[segAtual].decisoes = d.decisoes;
+      listaRadar = d.listaRadar; listaDecisoes = d.listaDecisoes;
       atualizarIndicadoresTopo();
     }
 
     function zerarDadosOperacao() {
       fatAtual = 0; retidoAtual = 0; lucroAtual = 0;
-      perfis[segAtual].radar = new Array(); perfis[segAtual].decisoes = new Array();
+      listaRadar = new Array(); listaDecisoes = new Array();
       seriesHorizonte['30d'].vals = new Array(0, 0, 0, 0);
       atualizarIndicadoresTopo(); renderTudo(); salvarEstadoLocal();
     }
 
-    function restaurarDemonstracao() { localStorage.removeItem('sigame_dados_v1'); window.location.reload(); }
+    function restaurarDemonstracao() { localStorage.removeItem('sigame_privado_v1'); window.location.reload(); }
 
     function atualizarIndicadoresTopo() {
       document.getElementById('kpi-fat').innerText = fmtMoeda(fatAtual);
       document.getElementById('kpi-parado').innerText = fmtMoeda(retidoAtual);
+      document.getElementById('kpi-parado-sub').innerText = listaRadar.length + ' atendimentos eleg\u00edveis \u2192';
+      document.getElementById('badge-radar').innerText = listaRadar.length;
+      document.getElementById('titulo-radar').innerText = `Oportunidades em Aberto (${listaRadar.length} Atendimentos \u2022 ${fmtMoeda(retidoAtual)})`;
       document.getElementById('kpi-lucro').innerText = fmtMoeda(lucroAtual);
+      document.getElementById('lbl-meta-mensal').innerText = fmtMoeda(seriesHorizonte['30d'].meta);
       document.getElementById('proj-fechamento').innerText = fmtMoeda(fatAtual + Math.round(retidoAtual * 0.35));
     }
 
-    function salvarParametrosReais() {
+    function salvarPerfilEmpresa() {
       const emp = document.getElementById('inp-empresa').value.trim();
+      const ramo = document.getElementById('inp-ramo').value.trim();
+      const reg = document.getElementById('inp-regiao').value.trim();
+      const cap = document.getElementById('inp-capacidade').value.trim();
+      const dif = document.getElementById('inp-diferencial').value.trim();
       const meta = Number(document.getElementById('inp-meta').value);
       const fat = Number(document.getElementById('inp-fat').value);
-      if (emp) perfis[segAtual].empresa = emp;
+
+      if (emp) empresaNome = emp;
+      if (ramo) empresaRamo = ramo;
+      if (reg) empresaRegiao = reg;
+      if (cap) empresaCapacidade = cap;
+      if (dif) empresaDiferencial = dif;
       if (meta > 0) seriesHorizonte['30d'].meta = meta;
       if (document.getElementById('inp-fat').value !== '') {
         fatAtual = fat;
         seriesHorizonte['30d'].vals = new Array(Math.round(fat * 0.3), Math.round(fat * 0.65), fat, Math.round(fat * 1.15));
       }
+
+      if (dif || reg || cap) {
+        listaDecisoes = listaDecisoes.filter(d => d.tipo !== 'performance');
+        listaDecisoes.push({
+          id: Date.now(),
+          tipo: 'performance',
+          titulo: "Protocolo de Performance Sob Medida (Teste 15&nbsp;Dias)",
+          impacto: Math.round((fatAtual || 50000) * 0.18),
+          lucro: Math.round((fatAtual || 50000) * 0.065),
+          desc: `Comparativo A/B para ${empresaRamo} (${empresaRegiao}): destacar "${empresaDiferencial}" na abordagem inicial respeitando o limite de ${empresaCapacidade} projeta +18% de convers\u00e3o frente ao modelo atual.`,
+          aprovada: false
+        });
+      }
+
       atualizarIndicadoresTopo(); renderTudo(); salvarEstadoLocal();
       mudarVisao('comando', document.querySelectorAll('.nav-pills .pill-btn').item(0));
     }
 
     function registrarItemRadar(cli, esc, val, tmp) {
-      perfis[segAtual].radar.unshift({ cliente: cli, escopo: esc, valor: val, tempo: tmp });
+      listaRadar.unshift({ cliente: cli, escopo: esc, valor: val, tempo: tmp });
       retidoAtual += val;
-      perfis[segAtual].decisoes = new Array({
-        id: Date.now(),
-        titulo: `Recupera\u00e7\u00e3o de Oportunidades (${perfis[segAtual].radar.length} Clientes)`,
+      const idxMon = listaDecisoes.findIndex(d => d.id === 999);
+      const cardMon = {
+        id: 999, tipo: 'monetizacao',
+        titulo: `Recupera\u00e7\u00e3o de Oportunidades Reais (${listaRadar.length}&nbsp;Clientes)`,
         impacto: retidoAtual, lucro: Math.round(retidoAtual * 0.35),
-        desc: 'Acionamento estruturado dos atendimentos cadastrados no Radar de Oportunidades.', aprovada: false
-      });
+        desc: `Acionamento direcionado na regi\u00e3o (${empresaRegiao}) destacando "${empresaDiferencial}" para converter os atendimentos cadastrados.`,
+        aprovada: false
+      };
+      if (idxMon >= 0) listaDecisoes[idxMon] = cardMon;
+      else listaDecisoes.unshift(cardMon);
       atualizarIndicadoresTopo(); renderTudo(); salvarEstadoLocal();
     }
 
@@ -373,34 +380,31 @@
     function interpretarTextoLivre() {
       const partes = document.getElementById('inp-texto-livre').value.trim().split(',');
       if (partes.length < 3) return;
-      const val = Number(partes.item(2).replace(/[^\d]/g, ''));
+      const val = Number(partes[2].replace(/[^\d]/g, ''));
       if (!val) return;
-      registrarItemRadar(partes.item(0).trim(), partes.item(1).trim(), val, 'Lan\u00e7ado via O SIGA');
+      registrarItemRadar(partes[0].trim(), partes[1].trim(), val, 'Lan\u00e7ado via O SIGA');
       document.getElementById('inp-texto-livre').value = '';
     }
 
     function importarCSV(e) {
-      const file = e.target.files.item(0); if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         ev.target.result.split(/\r?\n/).forEach(linha => {
           const cols = linha.split(';');
-          if (cols.length >= 3 && !isNaN(Number(cols.item(2)))) registrarItemRadar(cols.item(0).trim(), cols.item(1).trim(), Number(cols.item(2)), (cols.item(3) || 'Importado CSV').trim());
+          if (cols.length >= 3 && !isNaN(Number(cols[2]))) registrarItemRadar(cols[0].trim(), cols[1].trim(), Number(cols[2]), (cols[3] || 'Importado CSV').trim());
         });
       };
       reader.readAsText(file);
     }
 
-    function aplicarSegmento(seg) {
-      segAtual = seg; localStorage.setItem('sigame_segmento', seg); renderTudo(); salvarEstadoLocal();
-      mudarVisao('comando', document.querySelectorAll('.nav-pills .pill-btn').item(0));
-    }
-
     function autorizarDecisao(id) {
-      const item = perfis[segAtual].decisoes.find(d => d.id === id);
+      const item = listaDecisoes.find(d => d.id === id);
       if (!item || item.aprovada) return;
       item.aprovada = true;
-      fatAtual += item.impacto; retidoAtual = Math.max(0, retidoAtual - item.impacto); lucroAtual += item.lucro;
+      fatAtual += item.impacto;
+      if (item.tipo === 'monetizacao') retidoAtual = Math.max(0, retidoAtual - item.impacto);
+      lucroAtual += item.lucro;
       atualizarIndicadoresTopo(); renderDecisoes(); salvarEstadoLocal();
     }
 
@@ -410,27 +414,28 @@
     }
 
     function renderDecisoes() {
-      document.getElementById('lista-decisoes').innerHTML = perfis[segAtual].decisoes.map(d => `
-        <div class="decision-card ${d.aprovada ? 'done' : ''}">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-            <div style="font-size:13.5px; font-weight:700; color:#FFFFFF;">${d.titulo}</div>
-            <span style="font-size:11px; font-weight:700; color:${d.aprovada ? '#10B981' : '#F59E0B'};">${d.aprovada ? '\u25cf ATIVA' : 'AGUARDANDO OK'}</span>
+      document.getElementById('lista-decisoes').innerHTML = listaDecisoes.map(d => `
+        <div class="decision-card ${d.aprovada ? 'done' : (d.tipo === 'performance' ? 'perf' : '')}">
+          <div style="margin-bottom:6px;">
+            <span style="font-size:10.5px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; color:${d.aprovada ? '#10B981' : (d.tipo === 'performance' ? '#00A8E8' : '#F59E0B')};">
+              ${d.aprovada ? '\u25cf EM EXECU\u00c7\u00c3O OPERACIONAL' : (d.tipo === 'performance' ? '\u25c6 EVOLU\u00c7\u00c3O DE PERFORMANCE (A/B)' : '\u25cf OPORTUNIDADE DE RECEITA')}
+            </span>
           </div>
+          <div style="font-size:14.5px; font-weight:700; color:#FFFFFF; line-height:1.35;">${d.titulo}</div>
           <p class="text-justify" style="font-size:12.5px; color:#94A3B8; margin:8px 0 14px;">${d.desc}</p>
           <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid rgba(148,163,184,0.12);">
             <div style="font-size:12px;"><span style="color:#64748B;">Receita:</span> <strong style="color:#FFF;">${fmtMoeda(d.impacto)}</strong> &bull; <span style="color:#64748B;">Lucro:</span> <strong style="color:#10B981;">+${fmtMoeda(d.lucro)}</strong></div>
-            <button type="button" class="${d.aprovada ? 'btn-emerald' : 'btn-cyber'}" style="padding:8px 14px; font-size:12px;" onclick="autorizarDecisao(${d.id})" ${d.aprovada ? 'disabled' : ''}>${d.aprovada ? '\u2713 Miss\u00e3o Ativada' : 'Autorizar A\u00e7\u00e3o'}</button>
+            <button type="button" class="${d.aprovada ? 'btn-emerald' : 'btn-cyber'}" style="padding:7px 14px; font-size:12px;" onclick="autorizarDecisao(${d.id})" ${d.aprovada ? 'disabled' : ''}>${d.aprovada ? '\u2713 Ativado' : (d.tipo === 'performance' ? 'Testar 15 Dias' : 'Autorizar A\u00e7\u00e3o')}</button>
           </div>
         </div>
       `).join('');
     }
 
     function renderTudo() {
-      const p = perfis[segAtual];
-      document.getElementById('header-empresa').innerText = p.empresa;
+      document.getElementById('header-empresa').innerText = empresaNome;
       renderDecisoes();
-      document.getElementById('tabela-radar').innerHTML = p.radar.map((r, idx) => `<tr><td style="color:#64748B; font-weight:700;">${String(idx + 1).padStart(2, '0')}</td><td style="font-weight:700; color:#FFF;">${r.cliente}</td><td style="color:#CBD5E1;">${r.escopo}</td><td style="font-weight:700; color:#00A8E8;">${fmtMoeda(r.valor)}</td><td><span style="background:rgba(245,158,11,0.15); color:#F59E0B; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700;">${r.tempo}</span></td><td><button type="button" class="btn-cyber" style="padding:6px 12px; font-size:11.5px;" onclick="this.className='btn-emerald'; this.innerText='\u2713 Acionado'; this.disabled=true;">Acionar Agora</button></td></tr>`).join('');
-      document.getElementById('grid-equipe').innerHTML = p.equipe.map(e => `<div class="motor-item"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; color:#FFF;">${e.nome}</span><span style="font-weight:800; color:${e.cor};">${e.meta}%</span></div><div class="progress-track"><div class="progress-bar" style="width:${e.meta}%; background:${e.cor};"></div></div><div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12px; color:#94A3B8;"><span>Incentivo Acumulado</span><strong style="color:#10B981;">${fmtMoeda(e.bonus)}</strong></div></div>`).join('');
+      document.getElementById('tabela-radar').innerHTML = listaRadar.map((r, idx) => `<tr><td style="color:#64748B; font-weight:700;">${String(idx + 1).padStart(2, '0')}</td><td style="font-weight:700; color:#FFF;">${r.cliente}</td><td style="color:#CBD5E1;">${r.escopo}</td><td style="font-weight:700; color:#00A8E8;">${fmtMoeda(r.valor)}</td><td><span style="background:rgba(245,158,11,0.15); color:#F59E0B; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700;">${r.tempo}</span></td><td><button type="button" class="btn-cyber" style="padding:6px 12px; font-size:11.5px;" onclick="this.className='btn-emerald'; this.innerText='\u2713 Acionado'; this.disabled=true;">Acionar Agora</button></td></tr>`).join('');
+      document.getElementById('grid-equipe').innerHTML = equipeFrentes.map(e => `<div class="motor-item"><div style="display:flex; justify-content:space-between;"><span style="font-weight:700; color:#FFF;">${e.nome}</span><span style="font-weight:800; color:${e.cor};">${e.meta}%</span></div><div class="progress-track"><div class="progress-bar" style="width:${e.meta}%; background:${e.cor};"></div></div><div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12px; color:#94A3B8;"><span>Incentivo Acumulado</span><strong style="color:#10B981;">${fmtMoeda(e.bonus)}</strong></div></div>`).join('');
     }
 
     const cv = document.getElementById('grafico-vivo');
@@ -456,7 +461,7 @@
       gx.save(); gx.setLineDash(new Array(6, 6)); gx.strokeStyle = '#10B981'; gx.beginPath(); gx.moveTo(pL, yM); gx.lineTo(w - pR, yM); gx.stroke(); gx.restore();
       gx.fillStyle = '#10B981'; gx.font = '700 11px Inter, sans-serif'; gx.fillText('Meta: ' + fmtMoeda(d.meta), pL + 8, yM - 6);
 
-            const pts = vals.map((v, i) => ({ x: pL + (aW / (vals.length - 1)) * i, y: pT + aH * (1 - v / maxV) + (i === vals.length - 1 ? Math.sin(pulso) * 3 : 0), v, l: d.labels[i] }));
+      const pts = vals.map((v, i) => ({ x: pL + (aW / (vals.length - 1)) * i, y: pT + aH * (1 - v / maxV) + (i === vals.length - 1 ? Math.sin(pulso) * 3 : 0), v, l: d.labels[i] }));
       const gr = gx.createLinearGradient(0, pT, 0, h - pB); gr.addColorStop(0, 'rgba(0,168,232,0.38)'); gr.addColorStop(1, 'rgba(0,168,232,0.01)');
       gx.beginPath(); gx.moveTo(pts[0].x, h - pB); pts.forEach(p => gx.lineTo(p.x, p.y)); gx.lineTo(pts[pts.length - 1].x, h - pB); gx.closePath(); gx.fillStyle = gr; gx.fill();
 
@@ -474,6 +479,7 @@
     }
 
     carregarEstadoLocal();
+    atualizarIndicadoresTopo();
     renderTudo();
     loopGrafico();
   </script>
