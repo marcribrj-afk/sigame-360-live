@@ -195,3 +195,21 @@
 
 
 
+<script>
+document.addEventListener("click", function(e) {
+  const el = e.target.closest("span, a, button");
+  if (el && (el.innerText.includes("LGPD") || el.innerText.includes("Privacidade"))) {
+    e.preventDefault();
+    let m = document.getElementById("modal-lgpd-dinamico");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "modal-lgpd-dinamico";
+      m.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(5,9,20,0.9);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;";
+      m.innerHTML = `<div style="max-width:640px;width:100%;max-height:82vh;overflow-y:auto;background:#0B132B;border:1px solid #00A8E8;border-radius:16px;padding:26px;color:#CBD5E1;font-size:13px;line-height:1.6;text-align:justify;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><strong style="color:#FFF;font-size:16px;">Termos de Uso e Pol&iacute;tica de Privacidade (LGPD)</strong><button type="button" onclick="document.getElementById('modal-lgpd-dinamico').style.display='none'" style="background:none;border:none;color:#94A3B8;font-size:24px;cursor:pointer;">&times;</button></div><p><strong>1. Operador e Finalidade:</strong> A plataforma <strong>SIGA-ME ONE</strong> (Rio de Janeiro - RJ &bull; Suporte: contato.sigameone@gmail.com) atua como operadora de dados estrat&eacute;gicos inseridos pela empresa contratante (Controladora) para apoio &agrave; gest&atilde;o comercial e financeira.</p><p style="margin-top:8px;"><strong>2. Governan&ccedil;a Humana e IA:</strong> As an&aacute;lises e rotas sugeridas utilizam modelos de intelig&ecirc;ncia artificial como suporte &agrave; decis&atilde;o. Nenhuma a&ccedil;&atilde;o &eacute; executada sem aprova&ccedil;&atilde;o expressa da diretoria da contratante.</p><p style="margin-top:8px;"><strong>3. Sigilo, Suboperadores e Reten&ccedil;&atilde;o:</strong> Os dados s&atilde;o isolados por empresa com criptografia via <strong>Vercel</strong>, <strong>Supabase/AWS S&atilde;o Paulo</strong> e <strong>Google Gemini API</strong> (sem reten&ccedil;&atilde;o para treino). O cancelamento da assinatura pode ser solicitado a qualquer momento, sem multa de fidelidade. Para portabilidade ou elimina&ccedil;&atilde;o de dados operacionais (Art. 18 da LGPD), o titular pode acionar o canal contato.sigameone@gmail.com com atendimento em at&eacute; 48 horas, ressalvada a guarda de registros contratuais e financeiros (Art. 16, I).</p></div>`;
+      m.onclick = function(ev) { if (ev.target === m) m.style.display = "none"; };
+      document.body.appendChild(m);
+    }
+    m.style.display = "flex";
+  }
+});
+</script>
